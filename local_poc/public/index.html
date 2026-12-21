@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon bot</title>
+</head>
+<body>
+  <p>Hello world !</p>
+  <textarea cols="65" rows="20" id="chatbox" readonly></textarea><br>
+  <input id="input" type="text" placeholder="Écrivez puis appuyez sur Entrée">
+
+  <script>
+    const chatbox = document.getElementById('chatbox');
+    const input = document.getElementById('input');
+
+    const protocole = location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(`${protocole}://${location.host}`);
+
+    function afficher(auteur, texte) {
+      chatbox.value += `${auteur} : ${texte}\n`;
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    // Message reçu du bot
+    socket.addEventListener('message', (event) => {
+      afficher('Bot', event.data);
+    });
+
+    socket.addEventListener('close', () => {
+      afficher('Système', 'connexion fermée');
+    });
+
+    // Envoi avec la touche Entrée
+    input.addEventListener('keydown', (event) => {
+      const texte = input.value.trim();
+      if (event.key !== 'Enter' || texte === '') return;
+      if (socket.readyState !== WebSocket.OPEN) return;
+
+      socket.send(texte);
+      afficher('Vous', texte);
+      input.value = '';
+    });
+  </script>
+</body>
+</html>

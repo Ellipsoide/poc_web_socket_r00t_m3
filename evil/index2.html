@@ -1,0 +1,35 @@
+<p>
+  hello
+</p>
+<script>
+  const journal = document.createElement('pre');
+  document.body.appendChild(journal);
+
+  function afficher(texte) {
+    journal.textContent += texte + '\n';
+  }
+
+  afficher(`Origine de cette page : ${location.origin}`);
+
+  const socket = new WebSocket('ws://localhost:3000');
+  let connecte = false;
+
+  socket.addEventListener('open', () => {
+    connecte = true;
+    afficher('Connexion acceptée : le serveur ne bloque pas cette origine');
+
+    message = "bonjour"
+    afficher(`Envoyé : ${message}`);
+    socket.send(message);
+  });
+
+  socket.addEventListener('message', (event) => {
+    afficher(`Reçu : ${event.data}`);
+  });
+
+  socket.addEventListener('close', () => {
+    afficher(connecte
+      ? 'Connexion fermée'
+      : 'Connexion refusée (ou serveur arrêté)');
+  });
+</script>
